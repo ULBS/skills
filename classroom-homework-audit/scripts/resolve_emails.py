@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """Emailurile studenților, direct din Classroom API (profile.emailAddress).
 
-  python3 resolve_emails.py --course-id 123456789 --account google_classroom_superb-lorien \
+  python3 resolve_emails.py --course-id <COURSE_ID> --account <classroom-account> \
       --out ./audit/data/emails.json
 
 Preflight: verifică `userProfiles/me`. Dacă tokenul nu are scope-ul `classroom.profile.emails`,
 scriptul se oprește cu instrucțiunea de remediere (references/setup-scopes.md) — nu ghicește
 adrese din tipare de nume.
-
-Opțional, când conexiunea cu scope trăiește într-un Composio dev project:
-  --dev-cwd <dir cu .composio> --dev-user-id pg-test-...
 """
 import argparse
 import json
@@ -34,54 +31,33 @@ def tcname(name):
     return " ".join(out)
 
 
-class Client:
-    """Două transporturi: proxy REST (normal) sau playground-execute (dev project)."""
-
-    def __init__(self, account, dev_cwd=None, dev_user_id=None):
-        self.account = account
-        self.dev = (dev_cwd, dev_user_id) if (dev_cwd and dev_user_id) else None
-
-    def me(self):
-        if self.dev:
-            return ccomposio.dev_exec("GOOGLE_CLASSROOM_USER_PROFILES_GET",
-                                      {"userId": "me"}, self.dev[1], self.dev[0])
-        return ccomposio.proxy(f"{BASE}/userProfiles/me", "google_classroom", self.account)
-
-    def students(self, course_id):
-        if self.dev:
-            d = ccomposio.dev_exec("GOOGLE_CLASSROOM_COURSES_STUDENTS_LIST",
-                                   {"courseId": course_id, "pageSize": 100},
-                                   self.dev[1], self.dev[0])
-            return (d or {}).get("students", [])
-        out, token = [], None
-        while True:
-            url = f"{BASE}/courses/{course_id}/students?pageSize=200" + (f"&pageToken={token}" if token else "")
-            d = ccomposio.proxy(url, "google_classroom", self.account)
-            if d.get("error") or "__error__" in d:
-                raise SystemExit(f"Classroom API: {str(d)[:300]}")
-            out += d.get("students", [])
-            token = d.get("nextPageToken")
-            if not token:
-                return out
+def fetch_roster(course_id, account):
+    students, token = [], None
+    while True:
+        url = f"{BASE}/courses/{course_id}/students?pageSize=200"
+        if token:
+            url += f"&pageToken={token}"
+        d = ccomposio.proxy(url, "google_classroom", account)
+        if d.get("error") or "__error__" in d:
+            raise SystemExit(f"Classroom API: {str(d)[:300]}")
+        students += d.get("students", [])
+        token = d.get("nextPageToken")
+        if not token:
+            return students
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--course-id", required=True)
-    ap.add_argument("--account",
-                    help="selectorul conexiunii Classroom (nu e necesar cu --dev-cwd/--dev-user-id)")
+    ap.add_argument("--account", required=True,
+                    help="selectorul conexiunii Classroom "
+                         "(composio connections list --toolkit google_classroom)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--allow-missing", action="store_true",
                     help="scrie și dacă unii studenți nu au email (altfel ieși cu cod 3)")
-    ap.add_argument("--dev-cwd")
-    ap.add_argument("--dev-user-id")
     a = ap.parse_args()
 
-    if not (a.dev_cwd and a.dev_user_id) and not a.account:
-        raise SystemExit("Dă --account <selector Classroom> (sau transportul dev: --dev-cwd + --dev-user-id).")
-    c = Client(a.account, a.dev_cwd, a.dev_user_id)
-
-    me = c.me() or {}
+    me = ccomposio.proxy(f"{BASE}/userProfiles/me", "google_classroom", a.account) or {}
     if not me.get("emailAddress"):
         print("STOP: tokenul nu are scope-ul classroom.profile.emails.\n"
               "  userProfiles/me nu conține emailAddress, deci nici rosterul nu va conține.\n"
@@ -92,7 +68,7 @@ def main():
               f"  Răspuns primit: {str(me)[:200]}", file=sys.stderr)
         return EXIT_NO_SCOPE
 
-    students = c.students(a.course_id)
+    students = fetch_roster(a.course_id, a.account)
     if not students:
         print(f"STOP: niciun student în cursul {a.course_id} (verifică ID-ul și contul).",
               file=sys.stderr)

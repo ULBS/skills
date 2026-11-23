@@ -1,7 +1,7 @@
 ---
 name: classroom-homework-audit
 description: "Audit Classroom homework, repos, archives, student emails."
-version: 2.0.0
+version: 2.1.0
 author: canti
 license: MIT
 metadata:
@@ -35,7 +35,7 @@ Nu îl folosi pentru a crea teme, a pune note în Classroom sau pentru cursuri n
 2. emailuri                        -> resolve_emails.py
 3. dovezi: repo / arhive / notebook-> repo_metrics.py + download_drive_files.py
 4. audit funcțional               -> criterii derivate din descrierea temei
-5. raport HTML                     -> publicare prin Caddy
+5. raport HTML                     -> publicare pe un URL public
 6. emailuri către studenți         -> mail_students.py (dry-run -> test -> lot)
 ```
 
@@ -141,11 +141,11 @@ HTML self-contained (CSS/JS inline, fără CDN). Secțiuni: roster + stare submi
 commit-uri, inventar repo-uri, verdicte funcționale, laboratoare, „fără nimic de verificat",
 metodă. Marchează explicit studenții care **au predat arhive, nu repo** — e alt tip de dovadă.
 
-Publicare prin Caddy (`~/infra/caddy/Caddyfile`, root static `~/reports`), apoi **restart** la
-container: un bind-mount pe fișier nu vede inode-ul nou la reload.
+Publică HTML-ul acolo unde ai deja hosting static (webroot-ul serverului, GitHub Pages, orice
+static host) și **verifică** că răspunde 200 înainte să pui linkul în email:
 
 ```bash
-docker restart caddy-proxy && curl -sI https://<apex>/<path> | head -3
+curl -sI https://<host>/<path> | head -3
 ```
 
 ## Faza 6 — emailuri către studenți
@@ -155,7 +155,7 @@ docker restart caddy-proxy && curl -sI https://<apex>/<path> | head -3
 python3 scripts/mail_students.py --students ./audit/data/students.json \
   --emails ./audit/data/emails.json --evidence ./audit/data/evidence.json \
   --from prof@universitate.ro --from-name "Prenume Nume" --account <gmail-account> \
-  --report-url https://<apex>/<path> --dry-run
+  --report-url https://<host>/<path> --dry-run
 
 # 2. UN test către propria adresă, apoi confirmare umană
 python3 scripts/mail_students.py ... --test prof@gmail.com

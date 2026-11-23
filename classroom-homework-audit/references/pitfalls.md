@@ -17,8 +17,8 @@ Capcane reale, în ordinea în care strică un audit.
   `TERM=dumb NO_COLOR=1 CI=1` ca să primești JSON.
 - **API key-ul din `~/.composio/user_data.json` poate fi invalid pentru REST v3** în timp ce CLI-ul
   funcționează. Nu construi integrări pe REST direct.
-- **Documentația Google nu se poate citi cu `curl`** din unele medii (403). Folosește
-  `https://r.jina.ai/<url>` pentru text, iar pentru API folosește proxy-ul Composio.
+- **Documentația Google nu se citește mereu cu `curl`** (403 pe unele rețele): pentru text
+  deschide pagina în browser, pentru date folosește proxy-ul Composio.
 
 ## Roster și emailuri
 
@@ -51,8 +51,8 @@ Capcane reale, în ordinea în care strică un audit.
   gap median, săptămâni active, zile de la ultimul commit.
 - **Arhivele nu sunt repo.** Etichetează explicit tipul dovezii, altfel cititorul compară mere cu
   pere.
-- **Caddy cu bind-mount pe fișier**: după editarea `Caddyfile`, `caddy reload` nu vede inode-ul nou.
-  `docker restart caddy-proxy`, apoi verifică `curl -sI` (302 + 200, nu doar 302).
+- **Verifică linkul publicat înainte de a-l trimite**: un URL de raport care întoarce 302/404
+  transformă tot emailul într-o promisiune goală.
 
 ## Email
 

@@ -112,29 +112,3 @@ Răspunsul proxy-ului pentru `files/<id>?alt=media` e **JSON**, nu binar:
 
 Dacă Drive API direct dă `403 ... has not been used in project`, rămâi pe proxy — nu e nevoie să
 activezi API-ul în proiectul tău.
-
----
-
-## Anexă: conexiuni care trăiesc într-un dev project
-
-Conexiunile create după `composio dev init` aparțin unui user `pg-test-...` și sunt vizibile doar
-pentru `composio dev ...` rulat **din directorul cu `.composio`**. `composio proxy` din profile-ul
-normal nu le vede.
-
-În acest caz, `resolve_emails.py` acceptă transportul dev:
-
-```bash
-python3 scripts/resolve_emails.py --course-id <ID> --out ./audit/data/emails.json \
-  --dev-cwd /path/cu/.composio --dev-user-id pg-test-...
-```
-
-Restul scripturilor (fetch, repo, drive, mail) nu au nevoie de scope-uri suplimentare și merg prin
-proxy normal.
-
-Verificare rapidă a identității unei conexiuni dev:
-
-```bash
-composio dev connected-accounts list --toolkits google_classroom
-composio dev playground-execute GOOGLE_CLASSROOM_USER_PROFILES_GET \
-  -d '{"userId":"me"}' --user-id <pg-test-id> --dangerously-allow
-```
