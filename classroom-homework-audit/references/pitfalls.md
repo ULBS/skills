@@ -51,8 +51,8 @@ Capcane reale, în ordinea în care strică un audit.
   gap median, săptămâni active, zile de la ultimul commit.
 - **Arhivele nu sunt repo.** Etichetează explicit tipul dovezii, altfel cititorul compară mere cu
   pere.
-- **Verifică linkul publicat înainte de a-l trimite**: un URL de raport care întoarce 302/404
-  transformă tot emailul într-o promisiune goală.
+- **Un raport incomplet e mai rău decât absența lui**: verifică secțiunile și numărul de studenți
+  înainte de a-l da mai departe.
 
 ## Email
 
