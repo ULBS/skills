@@ -134,7 +134,7 @@ def main():
     ap.add_argument("--from-name", default="")
     ap.add_argument("--account", required=True, help="selector conexiune gmail (ex. gmail_tal-fury)")
     ap.add_argument("--date", default="")
-    ap.add_argument("--report-url", default="", help="link către raportul public (opțional)")
+    ap.add_argument("--report-url", default="", help="link opțional către raport, dacă îl pui undeva accesibil")
     ap.add_argument("--only", default="", help="trimite doar la acest nume")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--test", default="", help="trimite UN mail de test la această adresă")
